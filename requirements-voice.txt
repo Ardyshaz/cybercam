@@ -1,0 +1,2 @@
+# Optional local-only voice command support.
+vosk==0.3.45
