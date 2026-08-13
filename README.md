@@ -2,6 +2,24 @@
 
 CyberCam is a fully local, privacy-first Windows virtual webcam. It captures a physical camera, tracks faces with MediaPipe, covers them with an opaque cyberpunk helmet, and sends only the sanitized result to OBS Virtual Camera. No frames, landmarks, or biometric data leave the PC or enter logs.
 
+## Screenshots
+
+### Privacy-safe face tracking
+
+![CyberCam tracking a face with the cyberpunk privacy mask and HUD](Screenshot_10.png)
+
+### Cyberpunk mask preview
+
+![CyberCam cyberpunk helmet mask covering a detected face](Screenshot_7.png)
+
+### Privacy fallback
+
+![CyberCam full-frame privacy shield shown when no face is detected](Screenshot_6.png)
+
+### OBS streaming layout
+
+![CyberCam live feed and synthetic operations console in an OBS overlay](Screenshot_8.png)
+
 ## Setup
 
 Requirements: Windows 11 x64, OBS Studio, and a physical webcam. From PowerShell in this directory:
