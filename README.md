@@ -1,28 +1,65 @@
 # CyberCam
 
-CyberCam is a fully local, privacy-first Windows virtual webcam. It captures a physical camera, tracks faces with MediaPipe, covers them with an opaque cyberpunk helmet, and sends only the sanitized result to OBS Virtual Camera. No frames, landmarks, or biometric data leave the PC or enter logs.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D6?logo=windows&logoColor=white)](HARDWARE_ACCEPTANCE.md)
+[![OBS Virtual Camera](https://img.shields.io/badge/OBS-Virtual%20Camera-302E31?logo=obsstudio&logoColor=white)](#obs-setup)
+[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Zero%20Cloud-ff00aa)](SECURITY.md)
+
+> **Privacy-first, 100% local AI virtual webcam for Windows 11 & OBS Studio** — real-time MediaPipe face tracking with a head-tilting cyberpunk helmet mask, hand & gesture AR overlays, object scanning HUD, offline Vosk voice commands, local SFX/JARVIS TTS, and an automatic full-frame privacy shield.
+
+[Screenshots](#screenshots) · [Features](#key-features) · [Quick Start](#quick-start) · [Controls](#controls) · [OBS Setup](#obs-setup) · [AR, Voice & Audio](#local-ar-effects-voice--audio) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+---
+
+![CyberCam live face masking and hand tracking HUD](2.png)
+*Real-time local MediaPipe face masking (`IDENTITY: ENCRYPTED`) paired with hand/finger AR tracking and operations HUD — zero frames ever leave your PC.*
+
+---
 
 ## Screenshots
 
-### Privacy-safe face tracking
+| Head-Tilt Face Masking & Smart HUD (`30 FPS`) | Portrait OBS Layout + Live Ops Terminal |
+| :---: | :---: |
+| ![CyberCam tracking a tilted head with cyberpunk mask and HUD](Screenshot_10.png) | <img src="Screenshot_8.png" alt="CyberCam live feed and synthetic operations console in an OBS overlay" width="280"> |
 
-![CyberCam tracking a face with the cyberpunk privacy mask and HUD](Screenshot_10.png)
+| Full-Frame Privacy Shield Fallback | Base Cyberpunk Helmet Mask Preview |
+| :---: | :---: |
+| ![CyberCam full-frame privacy shield when no face is detected](Screenshot_6.png) | ![CyberCam cyberpunk helmet mask covering a detected face](Screenshot_7.png) |
 
-### Cyberpunk mask preview
+---
 
-![CyberCam cyberpunk helmet mask covering a detected face](Screenshot_7.png)
+## Key Features
 
-### Privacy fallback
+- **Strict Fail-Closed Face Privacy:** Covers detected faces with an opaque, smoothed, rotation-aware cyberpunk helmet before output reaches OBS Virtual Camera. Until tracking stabilizes—and whenever tracking is lost—the output automatically switches to a full-frame `PRIVACY SHIELD ACTIVE` placeholder.
+- **100% Local Processing (Zero Cloud):** Runs entirely on CPU/local hardware using MediaPipe, OpenCV, and optional offline Vosk speech recognition. No webcam frames, face landmarks, audio recordings, or transcripts ever leave your machine or enter log files.
+- **Real-Time AR Effects & Smart HUD:** Optional local hand/gesture recognition (15 FPS), EfficientDet-Lite0 object scanning (8 FPS for phones, laptops, keyboards, mice, cups, bottles, books, monitors, remotes), energy blade hand effects, particle systems, and 5 visual presets (`Cyberpunk`, `Matrix`, `Red Alert`, `Stealth`, `Minimal`).
+- **Offline `Jarvis` Voice Commands & Local SFX:** Optional English offline voice control via Vosk plus a low-latency PCM WAV bank and Windows SAPI spoken responses with automatic audio ducking.
+- **OBS-Ready Streaming Companion:** Includes an animated `CYBERCAM // LIVE OPS TERMINAL` PowerShell visual simulator (`start_cyber_terminal.ps1`) for dual-pane portrait/landscape OBS overlays.
 
-![CyberCam full-frame privacy shield shown when no face is detected](Screenshot_6.png)
+### Pipeline Architecture
 
-### OBS streaming layout
+```text
+Physical Webcam ─▶ OpenCV ─▶ MediaPipe (Face + Optional Hands/Objects)
+                                         │
+                                         ▼
+                     Fail-Closed Privacy Mask + Cyberpunk AR HUD
+                                         │
+                                         ▼
+                      OBS Virtual Camera ─▶ OBS Studio Scene
+```
 
-![CyberCam live feed and synthetic operations console in an OBS overlay](Screenshot_8.png)
+---
 
-## Setup
+## Quick Start
 
-Requirements: Windows 11 x64, OBS Studio, and a physical webcam. From PowerShell in this directory:
+### Prerequisites
+- **Windows 11 x64**
+- **OBS Studio** (with OBS Virtual Camera registered)
+- A physical webcam
+
+### Installation & Launch
+From PowerShell in the repository directory:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
@@ -31,106 +68,119 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\start_cybercam.ps1 -Camera 0
 ```
 
-The setup script installs Python 3.11 per-user if needed, creates `.venv`, installs the fully pinned `requirements-lock.txt`, downloads Google's official Face Landmarker model, and runs the automated checks. `requirements.txt` records the supported direct dependency ranges. FFmpeg is not required.
+`setup_windows.ps1` installs Python 3.11 per-user if needed, creates `.venv`, installs the pinned `requirements-lock.txt`, downloads Google's official Face Landmarker model, and runs the automated test suite. FFmpeg is not required.
 
-If OBS Virtual Camera is not registered, close OBS, then right-click this file and choose **Run as administrator**:
+If OBS Virtual Camera is not yet registered, close OBS, then right-click and **Run as administrator**:
 
 ```text
 C:\Program Files\obs-studio\data\obs-plugins\win-dshow\virtualcam-install.bat
 ```
 
+Use `--preview-only` only for local diagnostics when OBS Virtual Camera is unavailable.
+
+---
+
 ## Controls
 
-- `F1`: decorative mask on/off (the opaque privacy shield remains)
-- `F2`: mirror on/off
-- `F3`: reset tracking calibration
-- `F4`: debug HUD on/off
-- `F5`: all optional AI effects/inference
-- `F6`: hand and gesture effects
-- `F7`: object recognition/effects
-- `F8`: particles
-- `F9`: cycle Cyberpunk / Matrix / Red Alert / Stealth / Minimal preset
-- `F10`: smart operations HUD
-- `F11`: visual event console
-- `F12`: context analysis
-- `G`: debounced gesture-command mode (off by default)
-- `V`: toggle local Jarvis voice-command mode (enabled by default when the model is installed)
-- `A`: toggle local sound effects and JARVIS voice responses
-- `B`: toggle the energy blade on the latest visible hand
-- `T`: toggle spoken JARVIS responses while retaining sound effects
-- `[` / `]`: lower / raise CyberCam master volume
-- `1` / `2` / `3` / `4`: face / hand / object / gesture effect groups
-- `+` / `-`: mask size
-- Arrow keys: mask offset
-- `Esc`: save adjustments and exit
+### Core, Privacy & Calibration
+| Key | Action |
+| :--- | :--- |
+| `F1` | Toggle decorative helmet mask on/off *(opaque privacy shield remains active)* |
+| `F2` | Toggle camera horizontal mirror |
+| `F3` | Reset tracking calibration |
+| `F4` | Toggle debug HUD |
+| `+` / `-` | Adjust helmet mask scale |
+| `Arrow Keys` | Adjust helmet mask X/Y offset |
+| `Esc` | Save adjustments to `config.json` and exit |
 
-Use `--preview-only` only for diagnostics when the OBS camera is unavailable. Strict privacy remains enabled by default. Until tracking is stable—and whenever it is lost—the output becomes a full-frame privacy placeholder.
+### AR Effects, Presets & Smart HUD
+| Key | Action |
+| :--- | :--- |
+| `F5` | Toggle all optional AI effects / inference |
+| `F6` | Toggle hand & gesture effects |
+| `F7` | Toggle object recognition & scan brackets |
+| `F8` | Toggle particle effects |
+| `F9` | Cycle preset (`Cyberpunk` / `Matrix` / `Red Alert` / `Stealth` / `Minimal`) |
+| `F10` | Toggle smart operations HUD |
+| `F11` | Toggle visual event console |
+| `F12` | Toggle context analysis |
+| `1` / `2` / `3` / `4` | Toggle face / hand / object / gesture effect groups |
 
-## OBS setup
+### Voice, Audio & Energy Blade
+| Key | Action |
+| :--- | :--- |
+| `V` | Toggle offline `Jarvis` voice-command mode *(on by default when Vosk model is installed)* |
+| `G` | Toggle debounced gesture-command mode *(off by default)* |
+| `B` | Toggle Energy Blade on the latest visible hand |
+| `A` | Toggle local sound effects and JARVIS voice responses |
+| `T` | Toggle spoken JARVIS responses while keeping SFX |
+| `[` / `]` | Lower / raise CyberCam master volume |
 
-1. Close OBS before starting CyberCam so it can own the single OBS virtual-camera endpoint.
-2. Start CyberCam. Do **not** click OBS's **Start Virtual Camera** button.
-3. In the scene, add **Video Capture Device**, choose **OBS Virtual Camera**, and crop/scale it into the top webcam area.
-4. Add **Display Capture** separately beneath it for VS Code, browser, terminal, or desktop content.
-5. Add your portrait cyberpunk overlay above both sources.
+---
 
-OBS exposes one built-in virtual camera. It cannot simultaneously transport CyberCam into OBS and serve as OBS's final virtual-camera output. That later workflow requires a second driver such as Unity Capture.
+## OBS Setup
 
-## Configuration and diagnostics
+1. **Close OBS** before starting CyberCam so CyberCam can own the OBS Virtual Camera endpoint.
+2. **Start CyberCam.** Do **not** click OBS's *Start Virtual Camera* button.
+3. In your OBS scene, add **Video Capture Device** → select **OBS Virtual Camera**, and crop/scale it into your webcam frame.
+4. Add **Display Capture** (or **Window Capture** for the Live Ops Terminal) beneath it.
+5. Place your cyberpunk overlay frame on top of both sources.
 
-Edit `config.json` to select a camera, resolution, tracking smoothing, mask offsets, and local asset/model paths. Command-line `--camera INDEX` overrides the configured index for the current run. The camera list labels device names and virtual inputs; automatic fallback refuses virtual cameras to prevent recursion.
+> **Note:** OBS provides one built-in virtual camera endpoint. To transport CyberCam into OBS *and* also send OBS's final output as a second virtual camera to Zoom/Teams/Discord, install a second virtual camera driver such as Unity Capture.
 
-Logs are written to `logs/cybercam.log` with rotation. They contain lifecycle information and errors only—never images, frames, landmarks, or transforms.
+---
 
-## Local AR effects
+## Local AR Effects, Voice & Audio
 
-CyberCam optionally runs the bundled MediaPipe Gesture Recognizer and EfficientDet-Lite0 models entirely on the PC. Hand inference defaults to 15 FPS and object inference to 8 FPS while their latest states are rendered at camera speed. Object frames use a 416×416 aspect-preserving letterbox, a low candidate threshold, and two-frame confirmation before display. Supported classes are cell phone, laptop, keyboard, mouse, cup, bottle, book, TV/monitor, and remote. Hand gestures drive palm rings, pointing tracers, pinch energy, fist/victory effects and motion particles. Supported objects receive tracked scan brackets and labels. Effects automatically reduce particles under load; optional inference failure never disables the authoritative face privacy pipeline.
+### Optional Hand, Object & Energy Blade AR
+CyberCam runs bundled MediaPipe Gesture Recognizer (15 FPS) and EfficientDet-Lite0 (8 FPS) models locally while rendering at full camera speed. Supported object classes include `cell phone`, `laptop`, `keyboard`, `mouse`, `cup`, `bottle`, `book`, `TV/monitor`, and `remote`. Effects automatically scale decorative particles under CPU load—optional inference errors never degrade or disable the face privacy pipeline.
 
-The intelligence HUD anchors callouts to tracked entities, avoids occupied regions, animates object scan states, derives conservative motion/context labels, and scales decorative quality using measured live FPS. Privacy and face masking never participate in quality degradation.
-
-Optional English-only voice commands use Vosk fully offline. Install the dependency and official small model explicitly:
+### Offline Voice Commands (`Jarvis`)
+Install the optional Vosk English model explicitly:
 
 ```powershell
 .\scripts\setup_windows.ps1 -WithVoice
 ```
 
-Commands require the wake word `Jarvis` and are restricted to CyberCam presentation controls; microphone audio and transcripts are never saved. If Vosk or its model is absent, core CyberCam starts normally with voice disabled.
+Commands require the wake word `Jarvis` and only control CyberCam visuals (microphone audio and transcripts are never stored). Energy Blade commands include `activate energy blade`, `arm blade`, `deactivate energy blade`, `blade off`, and `blade status` (or hand gestures: **Fist** to arm, **Open Palm** to deactivate, **Pinch** to toggle).
 
-Energy blade voice commands are: `activate energy blade`, `arm blade`, `deactivate energy blade`, `blade off`, and `blade status`. Blade gestures use Fist to arm, Open Palm to deactivate, and Pinch to toggle. The last activating hand owns the single decorative blade; its gestures take priority only on that hand.
+### Local Sound Effects & JARVIS TTS
+CyberCam preloads PCM WAV files from `assets/audio` (with synthesized fallback) and routes events through a background priority queue so audio never blocks the camera render loop. Capture CyberCam audio in OBS via **Application Audio Capture** (headphones recommended when using voice commands + TTS together).
 
-## Local sound and JARVIS responses
-
-CyberCam preloads a small PCM WAV bank from `assets/audio` and has a synthesized fallback for missing assets. Named face, privacy, gesture, object, scanner, command, protocol, alert, and preset events run through a priority queue, never in the camera/render loop. High-priority privacy/alert events can interrupt lower-priority effects, speech never overlaps, and CyberCam's own SFX duck during Windows SAPI speech. Configure master/SFX/voice volume, device, feature groups, and ducking under `audio` in `config.json`. No microphone recording, synthesized audio, or transcript is saved.
-
-For OBS, capture the CyberCam process using **Application Audio Capture**, or enable **Desktop Audio**. Headphones are recommended when voice recognition and spoken responses run together to avoid microphone feedback.
-
-Run the headless full-intelligence benchmark with:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\benchmark_intelligence.py
-```
-
-## Animated OBS terminal
-
-Launch the harmless cyberpunk visual simulation in a separate PowerShell window:
+### Animated OBS Operations Terminal
+Launch the harmless synthetic operations console in a separate PowerShell window:
 
 ```powershell
 .\start_cyber_terminal.ps1
 ```
 
-The default is a slow cinematic pace with readable logs, large phase headings, simulated failures, retry countdowns, and second-wave sequences. Use `-Speed 0.5` for slower drama or `-Speed 1.0` for a faster feed.
+Use `-Speed 0.5` for slower cinematic pacing or `-Speed 1.0` for a faster feed. Capture the window titled `CYBERCAM // LIVE OPS TERMINAL` in OBS. It uses documentation-range IP addresses and performs zero network calls.
 
-Capture the window titled `CYBERCAM // LIVE OPS TERMINAL` using OBS Window Capture. The animation uses only generated text, documentation-range IP addresses, and local visual effects; it performs no network operations.
+---
 
-Run checks manually with:
+## Configuration, Diagnostics & Testing
+
+- Edit [`config.json`](config.json) for camera index, resolution, smoothing, mask offsets, audio levels, and AR presets. Pass `--camera INDEX` to override the configured camera for a single run (automatic fallback refuses virtual cameras to prevent recursion).
+- Rotating lifecycle/error logs are saved to `logs/cybercam.log`—never images, landmarks, or biometric data.
+
+Run syntax checks, unit tests, and the headless benchmark:
 
 ```powershell
 .\.venv\Scripts\python.exe -m compileall -q app.py camera.py config.py mask.py tracker.py virtual_camera.py
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\benchmark_intelligence.py
 ```
 
-## Full documentation
+---
 
-- [User guide](docs/CYBERCAM_GUIDE.md)
+## Documentation
+
+- [User Guide](docs/CYBERCAM_GUIDE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Hardware acceptance status](HARDWARE_ACCEPTANCE.md)
+- [Hardware Acceptance Status](HARDWARE_ACCEPTANCE.md)
+- [Contributing Guidelines](CONTRIBUTING.md)
+- [Security & Privacy Policy](SECURITY.md)
+
+## License
+
+Released under the [MIT License](LICENSE). Third-party ML models (MediaPipe, EfficientDet-Lite0, Vosk) remain subject to their respective upstream open-source licenses.
